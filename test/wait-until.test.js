@@ -7,6 +7,19 @@ process.on('unhandledRejection', error => {
 });
 
 describe('wait-until.test.js', () => {
+    it('stops polling when the predicate throws or rejects', async () => {
+        const error = new Error('failed');
+        for (const fail of [() => { throw error; }, () => Promise.reject(error)]) {
+            let calls = 0;
+            const predicate = () => ++calls === 1 ? fail() : true;
+            const thrown = await AsyncTestUtil.assertThrows(
+                () => AsyncTestUtil.waitUntil(predicate, 0, 1)
+            );
+            assert.strictEqual(thrown, error);
+            await AsyncTestUtil.wait(20);
+            assert.strictEqual(calls, 1);
+        }
+    });
     it('should wait until function returns true', async () => {
         let x = 0;
         const fun = function () {

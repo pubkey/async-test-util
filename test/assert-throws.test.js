@@ -2,6 +2,17 @@ const assert = require('assert');
 const AsyncTestUtil = require('../dist/lib/index');
 
 describe('assert-throws.test.js', () => {
+    it('reports a type mismatch for thrown and rejected values without constructors', async () => {
+        for (const value of [null, undefined, Object.create(null)]) {
+            for (const fail of [() => { throw value; }, () => Promise.reject(value)]) {
+                await AsyncTestUtil.assertThrows(
+                    () => AsyncTestUtil.assertThrows(fail),
+                    Error,
+                    'Wrong Error-type'
+                );
+            }
+        }
+    });
     it('valid if function throws', async () => {
         const test = async function () {
             await AsyncTestUtil.wait(1);
