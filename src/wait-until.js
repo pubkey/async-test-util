@@ -29,15 +29,10 @@ export default function waitUntil(fun, timeout = 0, interval = 20) {
             } else {
                 return wait(interval)
                     .then(() => promisify(fun()))
-                    /**
-                     * Propagate errors of the fun function
-                     * upwards.
-                     */
-                    .catch(err => reject(err))
                     .then(value => {
                         ok = value;
                         return runLoopOnce();
-                    });
+                    }, reject);
             }
         }
         runLoopOnce();

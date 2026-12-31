@@ -20,6 +20,13 @@ export default function assertThrows(test, error = Error, contains = []) {
         (error ? ' with ' + error.name : '')
     );
     const ensureErrorMatches = error => {
+        if (error === null || error === undefined || !error.constructor) {
+            const actual = Object.prototype.toString.call(error);
+            return new Error(
+                'util.assertThrowsAsync(): Wrong Error-type: ' + actual +
+                ', expected ' + shouldErrorName
+            );
+        }
         // wrong type
         if (error.constructor.name != shouldErrorName) {
             return new Error(`
